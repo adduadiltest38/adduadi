@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>abdula@Mac:~$</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  html, body, #root { margin: 0; padding: 0; height: 100%; background: #07090A; }
+  body {
+    font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+    color: #E8FFE8;
+    overflow: hidden;
+  }
+
+  /* App stage — 16:9 letterboxed */
+  .stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #0a0e0c 0%, #050706 100%);
+  }
+  .frame {
+    aspect-ratio: 16 / 9;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    position: relative;
+    border: 1px solid rgba(124, 255, 178, 0.18);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(124,255,178,0.04),
+      0 30px 80px rgba(0,0,0,0.7),
+      inset 0 0 120px rgba(124,255,178,0.04);
+  }
+
+  /* Subtle grid */
+  .frame::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(124,255,178,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,255,178,0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Scanlines */
+  .frame::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0.18) 3px,
+      rgba(0,0,0,0) 4px
+    );
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    z-index: 3;
+  }
+
+  /* Vignette */
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* Faint flicker */
+  @keyframes tk-flicker {
+    0%, 100% { opacity: 1; }
+    47% { opacity: 0.985; }
+    49% { opacity: 0.96; }
+    50% { opacity: 1; }
+    97% { opacity: 0.99; }
+  }
+  .frame > .content {
+    position: absolute; inset: 0;
+    z-index: 1;
+    animation: tk-flicker 6s infinite;
+  }
+
+  @keyframes tk-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  @keyframes tk-fadein {
+    from { opacity: 0; transform: translateY(2px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==== MOBILE ==== */
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .stage {
+      position: static;
+      display: block;
+      min-height: 100vh;
+      padding: 0;
+    }
+    .frame {
+      aspect-ratio: auto;
+      width: 100%;
+      min-height: 100vh;
+      height: auto;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+    }
+    .frame::before { background-size: 20px 20px; }
+
+    /* 3-col layout → stack */
+    .tk-shell { grid-template-columns: 1fr !important; }
+    .tk-side  {
+      border-right: none !important;
+      border-bottom: 1px solid rgba(124,255,178,0.18);
+      height: auto !important;
+      flex-direction: row !important;
+      flex-wrap: wrap;
+      gap: 12px !important;
+      padding: 12px !important;
+    }
+    .tk-side .tk-portrait { width: 110px; flex: 0 0 110px; }
+    .tk-side .tk-meta { flex: 1 1 180px; min-width: 160px; }
+    .tk-side .tk-fingerprint { display: none; }
+
+    .tk-main { padding: 16px 14px !important; }
+
+    .tk-chat {
+      border-left: none !important;
+      border-top: 1px solid rgba(124,255,178,0.18);
+      max-height: 60vh;
+    }
+
+    /* inner grids → 1col */
+    .tk-cols-2, .tk-cols-3 { grid-template-columns: 1fr !important; gap: 14px !important; }
+  }
+
+  @media (max-width: 480px) {
+    .tk-side .tk-portrait { width: 88px; flex: 0 0 88px; }
+    .tk-stack-tags > span { font-size: 10px !important; }
+    .tk-main { padding: 12px 10px !important; font-size: 12px; }
+    pre { font-size: 10px !important; line-height: 1.05 !important; }
+  }
+
+  /* Scrollbar */
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: rgba(124,255,178,0.18); border-radius: 4px; }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(124,255,178,0.32); }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame">
+      <div class="content"><div id="root" style="height:100%"></div></div>
+      <div class="vignette"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="terminal.jsx"></script>
+</body>
+</html>

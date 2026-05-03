@@ -1,0 +1,250 @@
+/* ── index.css ── */
+html, body { margin: 0; padding: 0; height: 100%; background: #07090A; }
+
+body {
+  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+  color: #E8FFE8;
+  overflow: hidden;
+}
+
+.stage {
+  position: fixed; inset: 0;
+  display: flex; align-items: stretch; justify-content: stretch;
+  background: radial-gradient(ellipse at center, #0a0e0c 0%, #050706 100%);
+}
+
+.frame {
+  flex: 1;
+  position: relative;
+  border: 1px solid rgba(124, 255, 178, 0.18);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(124,255,178,0.04),
+    0 30px 80px rgba(0,0,0,0.7),
+    inset 0 0 120px rgba(124,255,178,0.04);
+}
+
+.frame::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(124,255,178,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,255,178,0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.frame::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0) 0px,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0.18) 3px,
+    rgba(0,0,0,0) 4px
+  );
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  z-index: 3;
+}
+
+.vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+@keyframes tk-flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 0.985; }
+  49% { opacity: 0.96; }
+  50% { opacity: 1; }
+  97% { opacity: 0.99; }
+}
+
+.frame > .content {
+  position: absolute; inset: 0;
+  z-index: 1;
+  animation: tk-flicker 6s infinite;
+}
+
+@keyframes tk-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes tk-fadein {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Mobile ── */
+@media (max-width: 1024px) {
+  body { overflow: auto; }
+
+  .stage {
+    position: static;
+    display: block;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .frame {
+    width: 100%;
+    min-height: 100vh;
+    height: auto;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    overflow: visible;
+  }
+
+  .frame > .content {
+    position: relative;
+    inset: auto;
+    min-height: 100vh;
+    animation: none;
+    overflow: hidden;
+  }
+
+  .frame::before { background-size: 20px 20px; }
+  .frame::after  { display: none; }
+
+  .tk-terminal {
+    height: auto !important;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .tk-shell {
+    grid-template-columns: 1fr !important;
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .tk-side {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    grid-template-areas: "label portrait" "name portrait" !important;
+    column-gap: 12px !important;
+    row-gap: 4px !important;
+    padding: 10px 14px !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(124,255,178,0.18);
+    height: auto !important;
+    overflow: hidden;
+    align-items: center;
+  }
+  .tk-side-label { display: block !important; grid-area: label; align-self: end; }
+  .tk-side .tk-portrait {
+    grid-area: portrait;
+    width: 96px !important;
+    height: 96px !important;
+    flex: none !important;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+  }
+  .tk-side-name {
+    grid-area: name;
+    min-width: 0;
+    overflow: hidden;
+    align-self: start;
+  }
+  .tk-side-name * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tk-side .tk-meta       { display: none !important; }
+  .tk-side .tk-fingerprint { display: none !important; }
+  .tk-live-badge { font-size: 7px !important; padding: 1px 4px !important; gap: 3px !important; top: 4px !important; right: 4px !important; }
+  .tk-live-badge span { width: 4px !important; height: 4px !important; }
+
+  .tk-main {
+    padding: 14px 12px !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    word-break: break-word;
+  }
+
+  .tk-main pre {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .tk-main [style*="white-space: nowrap"],
+  .tk-main [style*="whiteSpace: nowrap"] {
+    white-space: normal !important;
+  }
+
+  .tk-skill-row { overflow: hidden !important; }
+  .tk-skill-name { min-width: 12ch !important; }
+
+  .tk-hero-desc { max-width: 100% !important; }
+
+  .tk-cols-2, .tk-cols-3 {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .tk-chat {
+    border-left: none !important;
+    border-top: 1px solid rgba(124,255,178,0.18);
+    height: 420px !important;
+    max-height: 420px !important;
+    flex: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .tk-chat-messages {
+    flex: 1 !important;
+    overflow-y: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .tk-main { padding: 10px 10px !important; font-size: 11.5px; }
+  pre { font-size: 10px !important; line-height: 1.1 !important; }
+  .tk-side .tk-portrait { width: 80px !important; height: 80px !important; }
+}
+
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(124,255,178,0.18); border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(124,255,178,0.32); }
+
+/* ── App.css ── */
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+}
+.counter:hover { border-color: var(--accent-border); }
+.counter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ticks {
+  position: relative;
+  width: 100%;
+}
+.ticks::before,
+.ticks::after {
+  content: '';
+  position: absolute;
+  top: -4.5px;
+  border: 5px solid transparent;
+}
+.ticks::before { left: 0; border-left-color: var(--border); }
+.ticks::after  { right: 0; border-right-color: var(--border); }
